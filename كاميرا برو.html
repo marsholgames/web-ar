@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>كاميرا برو</title>
+<style>
+:root{--bg:#000;--fg:#fff;--mut:#ffffffb8;--glass:#000000a6;--acc:#ffb800;--ok:#38d27a;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;overflow:hidden;user-select:none}
+button,select{font:inherit;color:inherit}
+#app{position:relative;height:100%}
+#stage{position:absolute;inset:0;overflow:hidden;touch-action:none;background:#050505}
+#v{width:100%;height:100%;object-fit:cover;transform-origin:center}
+#grid{position:absolute;inset:0;pointer-events:none;display:none;background:linear-gradient(#fff6,#fff6) 33.33%/1px 100% no-repeat,linear-gradient(#fff6,#fff6) 66.66%/1px 100% no-repeat,linear-gradient(#fff6,#fff6) 0 33.33%/100% 1px no-repeat,linear-gradient(#fff6,#fff6) 0 66.66%/100% 1px no-repeat}
+#lvl{position:absolute;left:20%;right:20%;top:50%;height:2px;background:#fff9;display:none;pointer-events:none}
+#lvl.ok{background:var(--ok)}
+#ring{position:absolute;width:74px;height:74px;border:2px solid var(--acc);border-radius:50%;pointer-events:none;opacity:0;transform:translate(-50%,-50%) scale(1.5)}
+#ring.go{animation:ring 1.2s ease-out}
+@keyframes ring{0%{opacity:1;transform:translate(-50%,-50%) scale(1.5)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
+#fl{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#fl.go{animation:fl .25s}
+@keyframes fl{0%{opacity:.85}100%{opacity:0}}
+#cd{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:120px;font-weight:200;pointer-events:none;text-shadow:0 2px 20px #0008}
+.top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;gap:6px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;background:linear-gradient(#000a,#0000)}
+.top button,.top select{background:var(--glass);border:0;border-radius:20px;min-width:40px;height:40px;padding:0 12px;font-size:15px}
+.top .on{color:var(--acc)}
+#info{position:absolute;top:calc(62px + env(safe-area-inset-top,0px));left:0;right:0;text-align:center;font-size:12px;color:var(--mut);pointer-events:none;text-shadow:0 1px 4px #000}
+#rt{display:none;position:absolute;top:calc(84px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:#d22;border-radius:12px;padding:2px 12px;font-size:14px}
+#toast{position:absolute;left:16px;right:16px;bottom:230px;text-align:center;background:var(--glass);border-radius:12px;padding:8px 12px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none}
+#toast.show{opacity:1}
+.bottom{position:absolute;left:0;right:0;bottom:0;padding:10px 12px calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(#0000,#000c 35%)}
+#panel{display:none;background:var(--glass);border-radius:16px;padding:8px 12px;margin-bottom:8px;max-height:36vh;overflow-y:auto;backdrop-filter:blur(8px)}
+#panel.open{display:block}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.chips button{background:#ffffff1f;border:0;border-radius:14px;padding:5px 11px;font-size:13px}
+.chips button.man{background:var(--acc);color:#000}
+#sl label{display:grid;grid-template-columns:1fr auto;align-items:center;font-size:13px;padding:3px 0}
+#sl b{font-weight:600;color:var(--acc);font-variant-numeric:tabular-nums}
+#sl input{grid-column:1/3;width:100%;accent-color:var(--acc)}
+#sl p{font-size:13px;color:var(--mut);margin:6px 0}
+.zq{display:flex;justify-content:center;gap:8px;margin-bottom:8px}
+.zq button{background:var(--glass);border:0;border-radius:50%;width:38px;height:38px;font-size:13px}
+.zq button.on{color:var(--acc)}
+#modes{display:flex;gap:18px;justify-content:center;margin-bottom:10px;overflow-x:auto;scrollbar-width:none}
+#modes button{background:none;border:0;font-size:15px;color:var(--mut);padding:4px 2px;white-space:nowrap}
+#modes button.on{color:var(--acc);font-weight:700}
+.row{display:flex;align-items:center;justify-content:space-between;padding:0 14px}
+.row>button{width:52px;height:52px;border-radius:50%;border:0;background:#ffffff26;font-size:20px;background-size:cover;background-position:center}
+#sh{width:76px!important;height:76px!important;background:#fff;border:4px solid #fff;box-shadow:0 0 0 3px #000 inset;border-radius:50%;transition:transform .1s}
+#sh:active{transform:scale(.92)}
+#sh.rec{background:#e22;border-radius:22px}
+#gal{position:fixed;inset:0;background:#000;display:none;overflow:auto;padding:calc(12px + env(safe-area-inset-top,0px)) 12px 20px;z-index:5}
+#gal .x{position:sticky;top:0;background:var(--acc);color:#000;border:0;border-radius:18px;padding:8px 18px;font-weight:600;margin-bottom:12px}
+#gal img,#gal video{width:100%;border-radius:12px;display:block}
+#gal .it{margin-bottom:16px}
+#gal .sv{margin-top:6px;background:#ffffff26;border:0;border-radius:14px;padding:7px 16px}
+</style>
+</head>
+<body>
+<div id="app">
+ <div id="stage"><video id="v" autoplay playsinline muted></video><div id="grid"></div><div id="lvl"></div><div id="ring"></div><div id="fl"></div><div id="cd"></div></div>
+ <div class="top">
+  <button id="bt" title="فلاش">⚡</button><button id="bg">▦</button><button id="bm">⏱</button><button id="lv">⎯</button>
+  <select id="res"><option value="4k">4K</option><option value="1080" selected>1080p</option><option value="720">720p</option></select>
+  <button id="en" title="تحسين الألوان">✨</button><button id="sw">⟲</button>
+ </div>
+ <div id="info"></div><div id="rt">●&nbsp;<span id="rtt">00:00</span></div><div id="toast"></div>
+ <div class="bottom">
+  <div id="panel"><div class="chips" id="chips"></div><div id="sl"></div></div>
+  <div class="zq" id="zq"><button data-z="1">1×</button><button data-z="2">2×</button><button data-z="3">3×</button><button data-z="5">5×</button><button id="pb" style="width:auto;border-radius:20px;padding:0 14px">⚙ إعدادات</button></div>
+  <div id="modes"></div>
+  <div class="row"><button id="th">🖼</button><button id="sh" aria-label="التقاط"></button><button id="zb">1.0×</button></div>
+ </div>
+</div>
+<div id="gal"></div>
+<canvas id="c" hidden></canvas>
+<script>
+const $=s=>document.querySelector(s), v=$('#v');
+const MODES=[['photo','صورة'],['pro','احترافي'],['macro','ماكرو'],['motion','حركة'],['video','فيديو']];
+const DEFS=[['zoom','تقريب'],['focusDistance','فوكس يدوي'],['exposureCompensation','تعويض الإضاءة EV'],['exposureTime','سرعة الغالق'],['iso','ISO'],['colorTemperature','توازن الأبيض (K)'],['brightness','السطوع'],['contrast','التباين'],['saturation','التشبع'],['sharpness','الحدّة']];
+const CH=[['focusMode','فوكس'],['exposureMode','تعريض'],['whiteBalanceMode','توازن الأبيض']];
+let stream,track,ic,caps={},cur={},mode='photo',facing='environment',zt=1,zc=1,zmin=1,zmax=5,zi,
+ timerS=0,enh=false,lvOn=false,rec,chunks=[],rtI,media=[];
+
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),3200)};
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const apply=()=>{if(!track)return;const o={...cur};track.applyConstraints({advanced:[o]}).catch(()=>{})};
+const fmt=(k,x)=>k==='zoom'?(+x).toFixed(1)+'×':k==='exposureTime'?'1/'+Math.round(10000/x):k==='colorTemperature'?Math.round(x)+'K':Math.round(x*100)/100;
+
+async function start(){
+ stop();
+ const [w,h]={'4k':[3840,2160],'1080':[1920,1080],'720':[1280,720]}[$('#res').value];
+ const vid={facingMode:{ideal:facing},width:{ideal:w},height:{ideal:h},frameRate:{ideal:mode==='motion'?60:30}};
+ try{
+  try{stream=await navigator.mediaDevices.getUserMedia({video:vid,audio:mode==='video'})}
+  catch(e){stream=await navigator.mediaDevices.getUserMedia({video:vid,audio:false})}
+ }catch(e){toast('الكاميرا مش شغالة: اسمح بالصلاحية، ولو الصفحة جوه شات افتح اللينك في كروم مباشرة');return}
+ v.srcObject=stream;track=stream.getVideoTracks()[0];
+ caps=track.getCapabilities?track.getCapabilities():{};
+ ic=window.ImageCapture?new ImageCapture(track):null;
+ cur={};
+ if(caps.focusMode&&caps.focusMode.includes('continuous'))cur.focusMode='continuous';
+ if(caps.exposureMode&&caps.exposureMode.includes('continuous'))cur.exposureMode='continuous';
+ if(caps.whiteBalanceMode&&caps.whiteBalanceMode.includes('continuous'))cur.whiteBalanceMode='continuous';
+ if(caps.zoom){zmin=caps.zoom.min;zmax=caps.zoom.max;zc=zt=clamp(1,zmin,zmax);cur.zoom=zc;v.style.transform=''}
+ else{zmin=1;zmax=5;zc=zt=1}
+ $('#bt').style.display=caps.torch?'':'none';
+ apply();applyMode();
+ const s=track.getSettings();
+ $('#info').textContent=`${s.width}×${s.height} · ${Math.round(s.frameRate||30)}fps`;
+}
+function stop(){if(stream)stream.getTracks().forEach(t=>t.stop())}
+
+function applyMode(){
+ if(mode==='macro'){
+  if(caps.focusDistance){cur.focusMode='manual';cur.focusDistance=caps.focusDistance.min;apply();toast('ماكرو: قرّب 5–10 سم، واضبط الفوكس من الإعدادات أو دوس على الشاشة')}
+  else toast('ماكرو: قرّب 5–10 سم من الجسم، ودوس عليه عشان يركّز')
+ }
+ if(mode==='motion'){
+  if(caps.exposureTime){cur.exposureMode='manual';cur.exposureTime=clamp(20,caps.exposureTime.min,caps.exposureTime.max);if(caps.iso)cur.iso=clamp(800,caps.iso.min,caps.iso.max);apply();toast('حركة: غالق سريع ≈1/500 + تصوير متتابع. زوّد ISO لو الصورة غامقة')}
+  else toast('حركة: تصوير متتابع 6 صور + 60fps لو الجهاز بيدعم')
+ }
+ if(mode==='pro')$('#panel').classList.add('open');
+ buildPanel();
+}
+
+function buildPanel(){
+ const p=$('#sl');p.innerHTML='';zi=null;
+ const ch=$('#chips');ch.innerHTML='';
+ CH.forEach(([k,l])=>{
+  if(!caps[k]||!caps[k].includes('manual')||!caps[k].includes('continuous'))return;
+  const b=document.createElement('button'),draw=()=>{const m=cur[k]==='manual';b.className=m?'man':'';b.textContent=l+': '+(m?'يدوي':'تلقائي')};
+  b.onclick=()=>{cur[k]=cur[k]==='manual'?'continuous':'manual';draw();apply()};draw();ch.append(b)});
+ DEFS.forEach(([k,l])=>{
+  const c=caps[k];if(!c||c.max===undefined)return;
+  const s=(track.getSettings()[k]??cur[k]??c.min);
+  const r=document.createElement('label');
+  r.innerHTML=`<span>${l}</span><b>${fmt(k,s)}</b><input type="range" min="${c.min}" max="${c.max}" step="${c.step||(c.max-c.min)/200}" value="${s}">`;
+  const i=r.querySelector('input'),b=r.querySelector('b');
+  i.oninput=()=>{const x=+i.value;b.textContent=fmt(k,x);
+   if(k==='zoom'){zt=x;return}
+   if(k==='focusDistance')cur.focusMode='manual';
+   if(k==='exposureTime'||k==='iso')cur.exposureMode='manual';
+   if(k==='colorTemperature')cur.whiteBalanceMode='manual';
+   cur[k]=x;apply();syncChips()};
+  if(k==='zoom')zi=i;
+  p.append(r)});
+ if(!p.children.length)p.innerHTML='<p>المتصفح أو الكاميرا دي مش بتسمح بتحكم يدوي. جرّب كروم على أندرويد. التقريب والفوكس باللمس لسه شغالين.</p>';
+}
+function syncChips(){const ch=$('#chips');ch.innerHTML='';CH.forEach(([k,l])=>{if(!caps[k]||!caps[k].includes('manual')||!caps[k].includes('continuous'))return;const b=document.createElement('button'),m=cur[k]==='manual';b.className=m?'man':'';b.textContent=l+': '+(m?'يدوي':'تلقائي');b.onclick=()=>{cur[k]=cur[k]==='manual'?'continuous':'manual';syncChips();apply()};ch.append(b)})}
+
+/* smooth zoom */
+(function loop(){
+ if(track&&Math.abs(zt-zc)>0.003){
+  zc+=(zt-zc)*0.18;
+  if(caps.zoom){cur.zoom=zc;apply()}else v.style.transform=`scale(${zc})`;
+  if(zi)zi.value=zc;
+  $('#zb').textContent=zc.toFixed(1)+'×';
+ }
+ requestAnimationFrame(loop);
+})();
+let d0=0,z0=1;
+const stg=$('#stage');
+stg.addEventListener('touchstart',e=>{if(e.touches.length===2){d0=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);z0=zt}},{passive:true});
+stg.addEventListener('touchmove',e=>{if(e.touches.length===2&&d0){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);zt=clamp(z0*d/d0,zmin,zmax)}},{passive:true});
+stg.addEventListener('touchend',()=>{d0=0},{passive:true});
+document.querySelectorAll('#zq [data-z]').forEach(b=>b.onclick=()=>{zt=clamp(+b.dataset.z,zmin,zmax)});
+
+/* tap to focus */
+stg.addEventListener('click',async e=>{
+ const r=$('#ring');r.style.left=e.clientX+'px';r.style.top=e.clientY+'px';r.classList.remove('go');void r.offsetWidth;r.classList.add('go');
+ if(!track||cur.focusMode==='manual'&&mode!=='photo')return;
+ const b=v.getBoundingClientRect();
+ try{
+  if(caps.focusMode&&caps.focusMode.includes('single-shot')){
+   await track.applyConstraints({advanced:[{focusMode:'single-shot',pointsOfInterest:[{x:(e.clientX-b.left)/b.width,y:(e.clientY-b.top)/b.height}]}]});
+   setTimeout(()=>{if(cur.focusMode==='continuous')apply()},1500);
+  }else apply();
+ }catch(_){apply()}
+});
+
+/* capture */
+async function grab(){const c=$('#c');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);return new Promise(r=>c.toBlob(r,'image/jpeg',.95))}
+async function enhance(blob){const bm=await createImageBitmap(blob),c=$('#c');c.width=bm.width;c.height=bm.height;const x=c.getContext('2d');x.filter='contrast(1.07) saturate(1.12) brightness(1.02)';x.drawImage(bm,0,0);return new Promise(r=>c.toBlob(r,'image/jpeg',.95))}
+async function shoot(){
+ $('#fl').classList.remove('go');void $('#fl').offsetWidth;$('#fl').classList.add('go');
+ let blob;
+ try{
+  const s={};
+  if(ic&&ic.getPhotoCapabilities){const pc=await ic.getPhotoCapabilities();if(pc.imageWidth&&pc.imageHeight){s.imageWidth=pc.imageWidth.max;s.imageHeight=pc.imageHeight.max}}
+  blob=await ic.takePhoto(s);
+ }catch(_){blob=await grab()}
+ if(enh){try{blob=await enhance(blob)}catch(_){}}
+ addMedia(blob,'image');
+}
+async function press(){
+ if(mode==='video'){return toggleRec()}
+ if(timerS){const cd=$('#cd');cd.style.display='flex';for(let i=timerS;i>0;i--){cd.textContent=i;await new Promise(r=>setTimeout(r,1000))}cd.style.display='none'}
+ if(mode==='motion'){for(let i=0;i<6;i++){await shoot();await new Promise(r=>setTimeout(r,90))}}
+ else await shoot();
+}
+$('#sh').onclick=press;
+
+/* video */
+function toggleRec(){
+ if(rec&&rec.state==='recording'){rec.stop();return}
+ if(!window.MediaRecorder)return toast('التسجيل مش مدعوم هنا');
+ chunks=[];
+ const mt=['video/mp4','video/webm;codecs=vp9','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+ const o={videoBitsPerSecond:$('#res').value==='4k'?35e6:16e6};if(mt)o.mimeType=mt;
+ rec=new MediaRecorder(stream,o);
+ rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+ rec.onstop=()=>{clearInterval(rtI);$('#sh').classList.remove('rec');$('#rt').style.display='none';addMedia(new Blob(chunks,{type:rec.mimeType||'video/webm'}),'video')};
+ rec.start(500);$('#sh').classList.add('rec');$('#rt').style.display='block';
+ const t0=Date.now();rtI=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$('#rtt').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},500);
+}
+
+/* gallery */
+function addMedia(blob,type){
+ const ext=type==='image'?'jpg':(blob.type.includes('mp4')?'mp4':'webm');
+ const m={blob,type,url:URL.createObjectURL(blob),name:`PRO_${Date.now()}.${ext}`};media.unshift(m);
+ const th=$('#th');th.style.backgroundImage=type==='image'?`url(${m.url})`:'';th.textContent=type==='image'?'':'🎞';
+}
+async function save(m){
+ const f=new File([m.blob],m.name,{type:m.blob.type});
+ try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e.name==='AbortError')return}
+ const a=document.createElement('a');a.href=m.url;a.download=m.name;a.click();
+ toast('لو التحميل ما بدأش: اضغط مطولاً على الصورة واختار حفظ');
+}
+$('#th').onclick=()=>{
+ const g=$('#gal');g.innerHTML='<button class="x">إغلاق</button>';
+ if(!media.length)g.insertAdjacentHTML('beforeend','<p>لسه ما صوّرتش حاجة.</p>');
+ media.forEach(m=>{const d=document.createElement('div');d.className='it';
+  d.innerHTML=m.type==='image'?`<img src="${m.url}">`:`<video src="${m.url}" controls playsinline></video>`;
+  const b=document.createElement('button');b.className='sv';b.textContent='حفظ / مشاركة';b.onclick=()=>save(m);d.append(b);g.append(d)});
+ g.querySelector('.x').onclick=()=>g.style.display='none';g.style.display='block';
+};
+
+/* UI */
+const md=$('#modes');
+MODES.forEach(([k,l])=>{const b=document.createElement('button');b.textContent=l;b.dataset.m=k;if(k===mode)b.className='on';
+ b.onclick=async()=>{const was=mode;mode=k;md.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+  if(k!=='pro'&&was==='pro')$('#panel').classList.remove('open');
+  $('#sh').classList.remove('rec');await start()};md.append(b)});
+$('#pb').onclick=()=>$('#panel').classList.toggle('open');
+$('#bg').onclick=e=>{const g=$('#grid');const o=g.style.display==='block';g.style.display=o?'none':'block';e.currentTarget.classList.toggle('on',!o)};
+$('#bm').onclick=e=>{timerS=timerS===0?3:timerS===3?10:0;e.currentTarget.textContent=timerS?'⏱'+timerS:'⏱';e.currentTarget.classList.toggle('on',!!timerS)};
+$('#bt').onclick=e=>{cur.torch=!cur.torch;apply();e.currentTarget.classList.toggle('on',cur.torch)};
+$('#en').onclick=e=>{enh=!enh;e.currentTarget.classList.toggle('on',enh);toast(enh?'تحسين الألوان شغال':'تحسين الألوان مقفول')};
+$('#sw').onclick=()=>{facing=facing==='environment'?'user':'environment';start()};
+$('#res').onchange=start;
+$('#lv').onclick=async e=>{lvOn=!lvOn;e.currentTarget.classList.toggle('on',lvOn);
+ try{if(lvOn&&window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)await DeviceOrientationEvent.requestPermission()}catch(_){}
+ $('#lvl').style.display=lvOn?'block':'none'};
+addEventListener('deviceorientation',e=>{if(!lvOn)return;const g=e.gamma||0,l=$('#lvl');l.style.transform=`rotate(${-g}deg)`;l.classList.toggle('ok',Math.abs(g)<1.2)});
+start();
+</script>
+</body>
+</html>
